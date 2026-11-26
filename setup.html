@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS FPS — 等待大廳</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="setup.css">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-a"></div>
+<div class="bg-glow bg-glow-b"></div>
+
+<div class="setup-container">
+    <div class="setup-header">
+        <div>
+            <div class="room-badge">
+                <span>房間代碼：</span>
+                <strong id="room-code-display">nexus-0000</strong>
+                <button id="copy-room-btn" type="button" title="複製房號">📋 複製</button>
+            </div>
+            <h1 class="setup-title">據點爭奪 · 戰前集結大廳</h1>
+        </div>
+        <button id="back-btn" class="btn-leave" type="button">← 離開房間</button>
+    </div>
+
+    <div id="lobby-status-bar" class="status-bar">
+        <span id="conn-state-text">正在建立房間連線…</span>
+        <span id="ready-count-text">已準備：0 / 1 人</span>
+    </div>
+
+    <div class="rule-banner">
+        <span>🚩 勝利條件：佔領中央據點累積進度，率先達到 <strong>100%</strong> 獲勝</span>
+        <span>⚡ 移動技巧：<strong>Shift 滑行</strong> ＋ <strong>Space 滑行跳躍</strong></span>
+    </div>
+
+    <!-- 雙陣營玩家名單 -->
+    <div class="teams-grid">
+        <!-- 藍隊 -->
+        <div class="team-panel team-blue">
+            <div class="team-panel-header">
+                <h2>💙 藍隊（西側基地）</h2>
+                <button id="join-blue-btn" class="btn-switch-team blue" type="button">加入藍隊</button>
+            </div>
+            <div id="blue-player-list" class="player-list"></div>
+        </div>
+
+        <!-- 紅隊 -->
+        <div class="team-panel team-red">
+            <div class="team-panel-header">
+                <h2>❤️ 紅隊（東側基地）</h2>
+                <button id="join-red-btn" class="btn-switch-team red" type="button">加入紅隊</button>
+            </div>
+            <div id="red-player-list" class="player-list"></div>
+        </div>
+    </div>
+
+    <!-- 底部操作列 -->
+    <div class="setup-footer">
+        <button id="ready-btn" class="btn-ready" type="button">✅ 點擊準備就緒</button>
+        <button id="start-match-btn" class="btn-start-match" type="button" disabled>
+            ⏳ 等待全員到齊並準備…
+        </button>
+    </div>
+</div>
+
+<script src="setup.js"></script>
+</body>
+</html>

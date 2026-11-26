@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS FPS — 主選單</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="start.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+</head>
+<body>
+
+<canvas id="fx"></canvas>
+
+<div class="bg-grid"></div>
+<div class="bg-glow bg-glow-a"></div>
+<div class="bg-glow bg-glow-b"></div>
+<div class="bg-glow bg-glow-c"></div>
+<div class="radar-ring radar-ring-1"></div>
+<div class="radar-ring radar-ring-2"></div>
+<div class="radar-ring radar-ring-3"></div>
+<div class="scanline"></div>
+<div class="crt-vignette"></div>
+
+<div class="start-container">
+    <div class="lobby-layout">
+        <!-- 左側：角色預覽舞台 -->
+        <div class="avatar-showcase">
+            <div class="showcase-hud-top">
+                <span id="preview-name-tag" class="preview-name">戰士_01</span>
+                <span id="color-name" class="color-tag">電光青</span>
+            </div>
+
+            <div id="avatar-stage" title="拖曳可旋轉預覽角色">
+                <div class="avatar-pedestal"></div>
+                <span class="drag-tip">↔ 拖曳旋轉角色</span>
+            </div>
+
+            <div class="swatch-dock">
+                <div class="color-picker-row" id="color-swatches"></div>
+            </div>
+        </div>
+
+        <!-- 右側：標題、取名系統與連線模式 -->
+        <div class="action-col">
+            <div class="brand-header">
+                <div class="crest">
+                    <span class="crest-dot"></span>
+                    <span>NEXUS</span>
+                    <span class="crest-dot"></span>
+                </div>
+                <h1 class="title" data-text="NEXUS FPS">NEXUS <span>FPS</span></h1>
+                <div class="title-underline"></div>
+                <p class="subtitle">3D · 據點爭奪 · 快節奏競技射擊</p>
+            </div>
+
+            <div class="panel">
+                <div class="field-group">
+                    <label class="label" for="name-input">玩家代號</label>
+                    <div class="input-row">
+                        <input id="name-input" type="text" maxlength="14" placeholder="輸入你的戰士名稱" autocomplete="off">
+                        <button id="random-name-btn" class="icon-btn" type="button" title="隨機產生酷炫代號">🎲</button>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label class="label" for="room-input">房間號碼</label>
+                    <div class="input-row">
+                        <input id="room-input" type="text" maxlength="24" placeholder="輸入或產生房號" autocomplete="off">
+                        <button id="random-btn" class="icon-btn" type="button" title="隨機產生房號">🎲</button>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button id="host-btn" class="btn-primary" type="button">
+                        <span class="btn-icon">🏠</span> 建立房間
+                    </button>
+                    <button id="join-btn" class="btn-secondary" type="button">
+                        <span class="btn-icon">🔗</span> 加入房間
+                    </button>
+                </div>
+            </div>
+
+            <div class="divider"><span>或</span></div>
+
+            <button id="bot-btn" class="btn-bot" type="button">
+                <span class="bot-glow"></span>
+                <span class="btn-icon">🤖</span> 4v4 據點練習（AI 團隊對戰）
+            </button>
+
+            <p class="hint">
+                💡 建立／加入房間後會先進入「等待大廳」，等全員到齊並準備完成即可開戰<br>
+                ⚡ 支援滑行跳躍（Shift + Space）、雙層建築攻防與中央據點爭奪
+            </p>
+        </div>
+    </div>
+
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+</div>
+
+<script src="start.js"></script>
+</body>
+</html>

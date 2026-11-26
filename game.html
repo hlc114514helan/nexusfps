@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS FPS — 據點爭奪戰</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="game.css">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+</head>
+<body>
+
+    <div id="stage"></div>
+
+    <!-- 頂部中央：據點爭奪戰況條 -->
+    <div id="domination-hud">
+        <div class="dom-team dom-blue">
+            <span class="dom-team-label">💙 藍隊</span>
+            <div class="dom-track"><div id="blue-dom-bar" class="dom-fill blue" style="width: 0%"></div></div>
+            <span id="blue-dom-score" class="dom-score">0%</span>
+        </div>
+
+        <div class="dom-center">
+            <div id="point-state-badge" class="point-badge neutral">🚩 中央據點：中立</div>
+            <div class="cap-track"><div id="cap-progress-bar" class="cap-fill" style="width: 0%"></div></div>
+        </div>
+
+        <div class="dom-team dom-red">
+            <span id="red-dom-score" class="dom-score">0%</span>
+            <div class="dom-track"><div id="red-dom-bar" class="dom-fill red" style="width: 0%"></div></div>
+            <span class="dom-team-label">紅隊 ❤️</span>
+        </div>
+    </div>
+
+    <div id="kill-banner">淘汰對手！+35 HP</div>
+    <div id="crosshair">
+        <span class="ch-bar ch-top"></span>
+        <span class="ch-bar ch-bottom"></span>
+        <span class="ch-bar ch-left"></span>
+        <span class="ch-bar ch-right"></span>
+    </div>
+    <div id="damage-flash"></div>
+    <div id="heal-flash"></div>
+    <div id="low-hp-vignette"></div>
+    <div id="lock-toast">點擊鎖定滑鼠 ｜ WASD 移動 ｜ Shift 滑行 ｜ Shift+Space 滑行跳躍 ｜ 左鍵射擊 ｜ 1/2/3 切槍 ｜ R 換彈 ｜ C 蹲下</div>
+
+    <div id="top-right">
+        <span id="connection-status">準備中…</span>
+        <button id="leave-btn" type="button">離開</button>
+    </div>
+
+    <div id="bottom-hud">
+        <div class="stat-block">
+            <span id="my-team-badge" class="team-pill blue">藍隊</span>
+            <span class="label-me">你</span>
+            <div class="hp-track"><div id="my-hp-bar" class="hp-fill"></div></div>
+            <span id="my-hp-text">100</span>
+        </div>
+        <div id="score-board">淘汰：0</div>
+        <div class="stat-block">
+            <span id="room-players-text" class="label-players">戰場人數：1 人</span>
+        </div>
+    </div>
+
+    <!-- 對戰結算畫面 -->
+    <div id="match-over-overlay" class="match-over hidden">
+        <div class="match-over-card">
+            <div id="match-result-tag" class="result-tag">VICTORY</div>
+            <h2 id="match-result-title">💙 藍隊佔領據點獲勝！</h2>
+            <p id="match-result-summary">最終比分 — 藍隊 100% ： 紅隊 0% ｜ 你的淘汰數：0</p>
+            <div class="match-over-actions">
+                <button id="rematch-btn" type="button" class="btn-rematch">🔄 返回大廳再戰一局</button>
+                <button id="home-btn" type="button" class="btn-home">🏠 返回主選單</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
