@@ -903,9 +903,9 @@ function getTeamSpawnPoint(team) {
    快節奏移動與滑行跳躍（Slide-Jump）物理參數
    ========================================================= */
 const PLAYER_RADIUS = 0.72;
-const WALK_SPEED    = 0.015;
-const CROUCH_SPEED  = 0.009;
-const SPRINT_SPEED  = 0.018;
+const WALK_SPEED    = 0.15;
+const CROUCH_SPEED  = 0.09;
+const SPRINT_SPEED  = 0.20;
 
 const slide = {
     active: false,
