@@ -481,11 +481,9 @@ function buildTwoStoryHouse(cx, cz, wallColorHex, trimColorHex, rampDir = 1) {
     addRamp(rampCenterX, stairZ, 8.0, stairW, 0, H1, 'x', rampDir, trimColorHex);
 
     // 2. 二樓樓板（避開樓梯上升通道，分為南側主樓板＋樓梯頂端平台）
-    // 南側主樓板：z 從 minZ + 3.7 到 maxZ
     const mainSlabD = D - 3.7;
     addPlatform(cx, minZ + 3.7 + mainSlabD / 2, W, mainSlabD, H1, houseFloorTex, trimColorHex, H1 - 0.35);
 
-    // 樓梯頂端二樓連接平台（3.0m 寬）
     const landingX = rampDir === 1 ? (maxX - 1.5) : (minX + 1.5);
     addPlatform(landingX, stairZ, 3.0, stairW, H1, houseFloorTex, trimColorHex, H1 - 0.35);
 
@@ -499,40 +497,34 @@ function buildTwoStoryHouse(cx, cz, wallColorHex, trimColorHex, rampDir = 1) {
         const doorW = 3.8;
         const sideLen = (len - doorW) * 0.5;
         const ux = dx / len, uz = dz / len;
-        // 左側牆
         addWallSegment(x1, z1, x1 + ux * sideLen, z1 + uz * sideLen, h, 0.55, wallMat, y0);
-        // 右側牆
         addWallSegment(x2 - ux * sideLen, z2 - uz * sideLen, x2, z2, h, 0.55, wallMat, y0);
-        // 門楣橫樑
         addWallSegment(x1 + ux * sideLen, z1 + uz * sideLen, x2 - ux * sideLen, z2 - uz * sideLen, h - 2.85, 0.55, trimMat, y0 + 2.85);
     }
 
-    // 輔助函式：建立帶「射擊窗戶」的牆面（腰牆 1.15m + 窗框上緣，中間 1.4m 可射擊）
+    // 輔助函式：建立帶「射擊窗戶」的牆面
     function addWallWithWindow(x1, z1, x2, z2, y0, h) {
         const dx = x2 - x1, dz = z2 - z1;
         const len = Math.hypot(dx, dz);
         const winW = Math.min(5.2, len * 0.46);
         const sideLen = (len - winW) * 0.5;
         const ux = dx / len, uz = dz / len;
-        // 兩側實心牆柱
         addWallSegment(x1, z1, x1 + ux * sideLen, z1 + uz * sideLen, h, 0.55, wallMat, y0);
         addWallSegment(x2 - ux * sideLen, z2 - uz * sideLen, x2, z2, h, 0.55, wallMat, y0);
-        // 窗台矮牆（可蹲下躲避）
         addWallSegment(x1 + ux * sideLen, z1 + uz * sideLen, x2 - ux * sideLen, z2 - uz * sideLen, 1.15, 0.55, trimMat, y0);
-        // 窗戶上方橫樑
         addWallSegment(x1 + ux * sideLen, z1 + uz * sideLen, x2 - ux * sideLen, z2 - uz * sideLen, h - 2.6, 0.55, wallMat, y0 + 2.6);
     }
 
-    // 4. 一樓四面牆體（南牆、西牆、東牆皆設大門方便快節奏穿行，北牆設射擊窗）
-    addWallWithDoor(minX, maxZ, maxX, maxZ, 0, H1); // 南門
-    addWallWithDoor(minX, minZ, minX, maxZ, 0, H1); // 西門
-    addWallWithDoor(maxX, minZ, maxX, maxZ, 0, H1); // 東門
-    addWallWithWindow(minX, minZ, maxX, minZ, 0, H1); // 北窗
+    // 4. 一樓四面牆體
+    addWallWithDoor(minX, maxZ, maxX, maxZ, 0, H1);
+    addWallWithDoor(minX, minZ, minX, maxZ, 0, H1);
+    addWallWithDoor(maxX, minZ, maxX, maxZ, 0, H1);
+    addWallWithWindow(minX, minZ, maxX, minZ, 0, H1);
 
     // 一樓室內半高掩體柱
     addContainer(cx, cz + 1.5, 2.6, 1.4, 1.35, containerTexYellow, 0x854d0e, 0);
 
-    // 5. 二樓四面牆體（四面皆設戰術射擊窗，方便架槍控場與對槍）
+    // 5. 二樓四面牆體
     addWallWithWindow(minX, maxZ, maxX, maxZ, H1, H2);
     addWallWithWindow(minX, minZ, maxX, minZ, H1, H2);
     addWallWithWindow(minX, minZ, minX, maxZ, H1, H2);
@@ -545,38 +537,29 @@ function buildTwoStoryHouse(cx, cz, wallColorHex, trimColorHex, rampDir = 1) {
 /* =========================================================
    建立整個高密度據點戰場（中央據點 ＋ 6 棟雙層樓房 ＋ 密集街區掩體）
    ========================================================= */
-// 中央據點雙層高台
 addPlatform(0, 0, 26, 26, 1.8, blockTexNeutral, 0xfacc15);
 
-// 四向斜坡衝上中央據點
 addRamp(-17, 0, 8, 8, 0, 1.8, 'x',  1, 0x38bdf8);
 addRamp( 17, 0, 8, 8, 0, 1.8, 'x', -1, 0xfb7185);
 addRamp(0, -17, 8, 8, 0, 1.8, 'z',  1, 0xfacc15);
 addRamp(0,  17, 8, 8, 0, 1.8, 'z', -1, 0xfacc15);
 
-// 據點邊緣四角低矮掩體（方便滑行進入後卡點對槍）
 addContainer(-9.5, -9.5, 3.2, 3.2, 1.35, containerTexBlue,   0x1d4ed8, 1.8);
 addContainer( 9.5, -9.5, 3.2, 3.2, 1.35, containerTexRed,    0xb91c1c, 1.8);
 addContainer(-9.5,  9.5, 3.2, 3.2, 1.35, containerTexBlue,   0x1d4ed8, 1.8);
 addContainer( 9.5,  9.5, 3.2, 3.2, 1.35, containerTexRed,    0xb91c1c, 1.8);
 
-// ★ 新增 6 棟可進入的一樓＋二樓雙層建築 ★
-// 藍隊側 2 棟雙層樓房
 buildTwoStoryHouse(-36, -24, 0x334155, 0x38bdf8,  1);
 buildTwoStoryHouse(-36,  24, 0x334155, 0x38bdf8,  1);
 
-// 紅隊側 2 棟雙層樓房
 buildTwoStoryHouse( 36, -24, 0x3f3338, 0xfb7185, -1);
 buildTwoStoryHouse( 36,  24, 0x3f3338, 0xfb7185, -1);
 
-// 南北中場兩側 2 棟雙層俯瞰樓房（直接架槍控制中央據點）
 buildTwoStoryHouse(0, -38, 0x3b4252, 0xfacc15,  1);
 buildTwoStoryHouse(0,  38, 0x3b4252, 0xfacc15, -1);
 
-// 密集街區掩體、雙層貨櫃與側翼交火通道
 const wallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7, metalness: 0.25 });
 
-// 中場四象限密集貨櫃陣列（增加走位繞背與滑行跳躍路線）
 addContainer(-22, -13, 4.5, 2.8, 2.2, containerTexBlue,   0x1d4ed8);
 addContainer(-22,  13, 4.5, 2.8, 2.2, containerTexBlue,   0x1d4ed8);
 addContainer( 22, -13, 4.5, 2.8, 2.2, containerTexRed,    0xb91c1c);
@@ -587,7 +570,6 @@ addContainer( 15, -24, 3.5, 3.5, 1.6, containerTexYellow, 0x854d0e);
 addContainer(-15,  24, 3.5, 3.5, 1.6, containerTexGreen,  0x166534);
 addContainer( 15,  24, 3.5, 3.5, 1.6, containerTexOrange, 0x9a3412);
 
-// 基地前線防禦工事與雙層貨櫃群
 addContainer(-54, -14, 4.0, 9.0, 3.0, containerTexBlue,   0x1d4ed8);
 addContainer(-54, -14, 3.6, 5.0, 2.0, containerTexYellow, 0x854d0e, 3.0);
 addContainer(-54,  14, 4.0, 9.0, 3.0, containerTexBlue,   0x1d4ed8);
@@ -600,7 +582,6 @@ addContainer( 54,  14, 4.0, 9.0, 3.0, containerTexRed,    0xb91c1c);
 addContainer( 54,  14, 3.6, 5.0, 2.0, containerTexOrange, 0x9a3412, 3.0);
 addContainer( 46,   0, 3.2, 7.0, 1.5, containerTexRed,    0xb91c1c);
 
-// 四角高台狙擊點與密集巷戰掩體
 addPlatform(-64, -46, 12, 10, 4.2, blockTexBlue, 0x93c5fd);
 addRamp(-54, -46, 8, 5, 0, 4.2, 'x', -1, 0x38bdf8);
 addContainer(-66, -46, 3.5, 3.5, 1.4, containerTexYellow, 0x854d0e, 4.2);
@@ -614,7 +595,6 @@ addContainer(-62,  46,  6, 3.2, 2.0, containerTexBlue,   0x1d4ed8, 3.2);
 addContainer( 62, -46, 10, 3.5, 3.2, containerTexOrange, 0x9a3412);
 addContainer( 62, -46,  6, 3.2, 2.0, containerTexRed,    0xb91c1c, 3.2);
 
-// 南北側翼 L 型巷戰矮牆與掩體
 addWallSegment(-24, -50, -14, -50, 3.6, 0.6, wallMat);
 addWallSegment( 14, -50,  24, -50, 3.6, 0.6, wallMat);
 addWallSegment(-24,  50, -14,  50, 3.6, 0.6, wallMat);
@@ -829,7 +809,6 @@ function createCharacterMesh(colorId = 'rose', name = '對手', team = 'red') {
     const gun = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 1.25), bodyMat);
     gun.position.set(0.62, 1.45, 0.72); group.add(gun);
 
-    // 腳下陣營識別光環
     const feetRing = new THREE.Mesh(
         new THREE.RingGeometry(0.95, 1.18, 28),
         new THREE.MeshBasicMaterial({ color: teamRingColor, side: THREE.DoubleSide })
@@ -900,12 +879,12 @@ function getTeamSpawnPoint(team) {
 }
 
 /* =========================================================
-   快節奏移動與滑行跳躍（Slide-Jump）物理參數
+   移動與滑行跳躍（Slide-Jump）物理參數（已調慢移速並微調跳高）
    ========================================================= */
 const PLAYER_RADIUS = 0.72;
-const WALK_SPEED    = 0.15;
-const CROUCH_SPEED  = 0.09;
-const SPRINT_SPEED  = 0.20;
+const WALK_SPEED    = 0.105;
+const CROUCH_SPEED  = 0.065;
+const SPRINT_SPEED  = 0.135;
 
 const slide = {
     active: false,
@@ -915,7 +894,7 @@ const slide = {
     cooldownMs: 750,
     dirX: 0,
     dirZ: 0,
-    speed: 0.44,
+    speed: 0.30,
     eyeHeight: 0.85
 };
 
@@ -946,9 +925,9 @@ me.y = getGroundHeightAt(me.x, me.z, 0);
 const dom = {
     blueScore: 0,
     redScore: 0,
-    capProgress: 0,   // -100 (紅方完全佔領) ~ 0 (中立) ~ +100 (藍方完全佔領)
-    owner: 'neutral', // 'neutral' | 'blue' | 'red'
-    status: 'neutral',// 'neutral' | 'capturing_blue' | 'capturing_red' | 'blue' | 'red' | 'contested'
+    capProgress: 0,
+    owner: 'neutral',
+    status: 'neutral',
     matchOver: false,
     winner: null
 };
@@ -1588,7 +1567,6 @@ function isInsideCaptureZone(x, y, z) {
 function updateDomination(dtSec) {
     if (dom.matchOver) return;
 
-    // 只有房主或 AI 練習模式負責權威計算據點分數，並廣播同步給其他玩家
     if (gameMode === 'join' && !isHost) {
         applyDominationVisuals();
         return;
@@ -1648,7 +1626,6 @@ function updateDomination(dtSec) {
         sfxCapturePoint();
     }
 
-    // 佔領據點時累積分數（爭奪交火時暫停計分）
     if (dom.status !== 'contested') {
         if (dom.owner === 'blue') {
             dom.blueScore = Math.min(100, dom.blueScore + 2.2 * dtSec);
@@ -2066,7 +2043,6 @@ function updateAiBots() {
     for (const b of aiBots) {
         if (now < b.deadUntil) continue;
 
-        // 尋找最近的敵對目標
         let target = null;
         let minDist = Infinity;
 
@@ -2094,7 +2070,6 @@ function updateAiBots() {
         const crouching = now < b.crouchUntil;
         const speed = crouching ? 0.10 : 0.19;
 
-        // 移動目標：優先往中央據點推進，遇敵則左右走位交火
         const distToPoint = Math.hypot(-b.x, -b.z);
         let moveX = 0, moveZ = 0;
 
@@ -2112,7 +2087,6 @@ function updateAiBots() {
             moveX = (dx / distToPoint) * speed + (-dz / distToPoint) * speed * 0.25 * b.strafeDir;
             moveZ = (dz / distToPoint) * speed + ( dx / distToPoint) * speed * 0.25 * b.strafeDir;
         } else {
-            // 在據點內繞圈走位
             moveX = Math.cos(now * 0.002 + b.strafeDir) * speed * 0.65;
             moveZ = Math.sin(now * 0.002 + b.strafeDir) * speed * 0.65;
             if (target) b.yaw = Math.atan2(-(target.x - b.x), -(target.z - b.z));
@@ -2241,16 +2215,16 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'Space' && me.onGround && !me.isCrouching) {
         if (slide.active) {
             slide.active = false;
-            me.airBoostVx = slide.dirX * 0.42;
-            me.airBoostVz = slide.dirZ * 0.42;
-            me.vy = 0.32;
+            me.airBoostVx = slide.dirX * 0.28;
+            me.airBoostVz = slide.dirZ * 0.28;
+            me.vy = 0.35;
             me.onGround = false;
             sfxSlideJump();
             updateWeaponHud();
         } else {
             me.airBoostVx = 0;
             me.airBoostVz = 0;
-            me.vy = 0.29;
+            me.vy = 0.325;
             me.onGround = false;
             sfxJump();
         }
@@ -2352,7 +2326,6 @@ function update() {
             }
         }
 
-        // 空中滑行跳躍動量衰減
         me.airBoostVx *= 0.985;
         me.airBoostVz *= 0.985;
         resolveEntityCollisions(me, PLAYER_RADIUS);
@@ -2470,7 +2443,6 @@ function update() {
                 }
             } else {
                 for (const rp of remotePlayers.values()) {
-                    // 友軍免疫傷害
                     if (rp.team === me.team) continue;
 
                     const targetHeight = rp.isSliding ? 1.65 : (rp.isCrouching ? 2.1 : 3.3);
@@ -2506,7 +2478,6 @@ function update() {
                 }
             }
         } else if (b.owner === 'enemy') {
-            // AI 對戰時檢測敵方子彈命中我方或其他 AI
             if (gameMode === 'bot' && b.shooterTeam !== me.team) {
                 const myHeight = slide.active ? 1.6 : (me.isCrouching ? 2.0 : 3.2);
                 const horizDist = Math.hypot(b.pos.x - me.x, b.pos.z - me.z);
