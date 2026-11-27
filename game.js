@@ -903,9 +903,9 @@ function getTeamSpawnPoint(team) {
    快節奏移動與滑行跳躍（Slide-Jump）物理參數
    ========================================================= */
 const PLAYER_RADIUS = 0.72;
-const WALK_SPEED    = 0.20;
-const CROUCH_SPEED  = 0.13;
-const SPRINT_SPEED  = 0.25;
+const WALK_SPEED    = 0.15;
+const CROUCH_SPEED  = 0.09;
+const SPRINT_SPEED  = 0.18;
 
 const slide = {
     active: false,
@@ -2243,14 +2243,14 @@ window.addEventListener('keydown', (e) => {
             slide.active = false;
             me.airBoostVx = slide.dirX * 0.42;
             me.airBoostVz = slide.dirZ * 0.42;
-            me.vy = 0.235;
+            me.vy = 0.32;
             me.onGround = false;
             sfxSlideJump();
             updateWeaponHud();
         } else {
             me.airBoostVx = 0;
             me.airBoostVz = 0;
-            me.vy = 0.215;
+            me.vy = 0.29;
             me.onGround = false;
             sfxJump();
         }
