@@ -1970,14 +1970,8 @@ function initJoinPeer(roomId) {
     });
 }
 
-window.addEventListener('blur', () => {
-    me.mouseDown = false;
-    me.isCrouching = false;
-    slide.active = false;
-    me.isScoped = false;
-    for (const k in keys) keys[k] = false;
-    for (const c in codes) codes[c] = false;
-    syncWeaponAndZoomUI();
+window.addEventListener('beforeunload', () => {
+    broadcastGameData({ type: 'leave' });
 });
 
 /* =========================================================
@@ -2075,7 +2069,7 @@ function updateAiBots(dtScale = 1) {
             if (Math.random() < 0.25) b.crouchUntil = now + 700;
         }
         const crouching = now < b.crouchUntil;
-        const speed = crouching ? 0.10 : 0.19;
+        const speed = (crouching ? 0.10 : 0.19) * dtScale;
 
         const distToPoint = Math.hypot(-b.x, -b.z);
         let moveX = 0, moveZ = 0;
@@ -2146,6 +2140,8 @@ window.addEventListener('blur', () => {
     me.isCrouching = false;
     slide.active = false;
     me.isScoped = false;
+    for (const k in keys) keys[k] = false;
+    for (const c in codes) codes[c] = false;
     syncWeaponAndZoomUI();
 });
 
@@ -2228,7 +2224,7 @@ window.addEventListener('keydown', (e) => {
         }
     }
 
-    // Space 跳躍 / 滑行跳躍
+    // Space 跳躍 / 滑行跳躍（Slide-Jump：保留並增幅滑行水平衝量！）
     if (e.code === 'Space' && me.onGround && !me.isCrouching) {
         if (slide.active) {
             slide.active = false;
@@ -2290,17 +2286,17 @@ function update() {
     const rightZ = -Math.sin(me.yaw);
 
     let inputX = 0, inputZ = 0;
-    if (keys['w'] || keys['arrowup'])    { inputX += forwardX; inputZ += forwardZ; }
-    if (keys['s'] || keys['arrowdown'])  { inputX -= forwardX; inputZ -= forwardZ; }
-    if (keys['d'] || keys['arrowright']) { inputX += rightX;   inputZ += rightZ;   }
-    if (keys['a'] || keys['arrowleft'])  { inputX -= rightX;   inputZ -= rightZ;   }
+    if (isMoveForward())  { inputX += forwardX; inputZ += forwardZ; }
+    if (isMoveBackward()) { inputX -= forwardX; inputZ -= forwardZ; }
+    if (isMoveRight())    { inputX += rightX;   inputZ += rightZ;   }
+    if (isMoveLeft())     { inputX -= rightX;   inputZ -= rightZ;   }
 
     const inputLen = Math.hypot(inputX, inputZ);
 
     if (slide.active) {
-        slide.frames--;
-        const ratio = slide.frames / slide.maxFrames;
-        const curSpeed = slide.speed * (0.52 + 0.48 * ratio);
+        slide.frames -= dtScale;
+        const ratio = Math.max(0, slide.frames / slide.maxFrames);
+        const curSpeed = slide.speed * (0.52 + 0.48 * ratio) * dtScale;
         const stepX = slide.dirX * curSpeed;
         const stepZ = slide.dirZ * curSpeed;
 
@@ -2314,7 +2310,7 @@ function update() {
         }
         resolveEntityCollisions(me, PLAYER_RADIUS);
         me.y = getGroundHeightAt(me.x, me.z, me.y);
-        me.walkBob += 0.14;
+        me.walkBob += 0.14 * dtScale;
 
         if (slide.frames <= 0) {
             slide.active = false;
@@ -2322,16 +2318,19 @@ function update() {
         }
     } else {
         const isAirBoosting = !me.onGround && Math.hypot(me.airBoostVx, me.airBoostVz) > 0.04;
-        const speed = me.isCrouching ? CROUCH_SPEED : (keys['shift'] ? SPRINT_SPEED : WALK_SPEED);
+        let speed = me.isCrouching ? CROUCH_SPEED : (isSprintHeld() ? SPRINT_SPEED : WALK_SPEED);
+        if (me.isScoped) speed *= SCOPED_SPEED_MULT;
         const airControlScale = isAirBoosting ? 0.35 : 1.0;
 
-        let stepX = me.airBoostVx;
-        let stepZ = me.airBoostVz;
+        let stepX = me.airBoostVx * dtScale;
+        let stepZ = me.airBoostVz * dtScale;
 
         if (inputLen > 0) {
-            stepX += (inputX / inputLen) * speed * airControlScale;
-            stepZ += (inputZ / inputLen) * speed * airControlScale;
-            if (me.onGround) me.walkBob += me.isCrouching ? 0.18 : (keys['shift'] ? 0.34 : 0.25);
+            stepX += (inputX / inputLen) * speed * airControlScale * dtScale;
+            stepZ += (inputZ / inputLen) * speed * airControlScale * dtScale;
+            if (me.onGround) {
+                me.walkBob += (me.isCrouching ? 0.18 : (isSprintHeld() ? 0.34 : 0.25)) * dtScale;
+            }
         }
 
         if (Math.hypot(stepX, stepZ) > 0.0001) {
@@ -2345,14 +2344,15 @@ function update() {
             }
         }
 
-        me.airBoostVx *= 0.985;
-        me.airBoostVz *= 0.985;
+        const airDecay = Math.pow(0.985, dtScale);
+        me.airBoostVx *= airDecay;
+        me.airBoostVz *= airDecay;
         resolveEntityCollisions(me, PLAYER_RADIUS);
     }
 
     // 重力與樓層天花板／地面判定
-    me.vy -= 0.0105;
-    me.y += me.vy;
+    me.vy -= 0.0105 * dtScale;
+    me.y += me.vy * dtScale;
     clampCeilingCollision(me, PLAYER_RADIUS);
 
     const groundY = getGroundHeightAt(me.x, me.z, me.y);
@@ -2384,7 +2384,7 @@ function update() {
 
     applyPlayerToCamera();
 
-    if (gameMode === 'bot') updateAiBots();
+    if (gameMode === 'bot') updateAiBots(dtScale);
 
     if (gameMode !== 'bot') {
         for (const [id, rp] of remotePlayers.entries()) {
