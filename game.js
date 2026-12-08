@@ -879,12 +879,13 @@ function getTeamSpawnPoint(team) {
 }
 
 /* =========================================================
-   移動與滑行跳躍（Slide-Jump）物理參數（已調慢移速並微調跳高）
+   移動與滑行跳躍（Slide-Jump）物理參數
    ========================================================= */
-const PLAYER_RADIUS = 0.72;
-const WALK_SPEED    = 0.105;
-const CROUCH_SPEED  = 0.065;
-const SPRINT_SPEED  = 0.135;
+const PLAYER_RADIUS     = 0.72;
+const WALK_SPEED        = 0.165;
+const CROUCH_SPEED      = 0.095;
+const SPRINT_SPEED      = 0.235;
+const SCOPED_SPEED_MULT = 0.65;
 
 const slide = {
     active: false,
@@ -894,7 +895,7 @@ const slide = {
     cooldownMs: 750,
     dirX: 0,
     dirZ: 0,
-    speed: 0.30,
+    speed: 0.34,
     eyeHeight: 0.85
 };
 
@@ -2036,7 +2037,7 @@ function handleAiBotKilled(b, killerIsMe) {
     }, 2600);
 }
 
-function updateAiBots() {
+function updateAiBots(dtScale = 1) {
     if (gameMode !== 'bot' || dom.matchOver) return;
     const now = performance.now();
 
