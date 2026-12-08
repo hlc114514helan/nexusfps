@@ -2267,6 +2267,7 @@ let lastDomBroadcastAt = 0;
 function update() {
     const now = performance.now();
     const dtSec = Math.min(0.05, (now - lastFrameTime) / 1000);
+    const dtScale = dtSec * 60;
     lastFrameTime = now;
     const t = now * 0.001;
 
