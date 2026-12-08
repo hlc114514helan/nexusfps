@@ -1970,8 +1970,14 @@ function initJoinPeer(roomId) {
     });
 }
 
-window.addEventListener('beforeunload', () => {
-    broadcastGameData({ type: 'leave' });
+window.addEventListener('blur', () => {
+    me.mouseDown = false;
+    me.isCrouching = false;
+    slide.active = false;
+    me.isScoped = false;
+    for (const k in keys) keys[k] = false;
+    for (const c in codes) codes[c] = false;
+    syncWeaponAndZoomUI();
 });
 
 /* =========================================================
@@ -2169,21 +2175,31 @@ document.addEventListener('mousemove', (e) => {
 });
 
 const keys = {};
+const codes = {};
+
+function isMoveForward()  { return !!(keys['w'] || keys['arrowup']    || codes['KeyW'] || codes['ArrowUp']); }
+function isMoveBackward() { return !!(keys['s'] || keys['arrowdown']  || codes['KeyS'] || codes['ArrowDown']); }
+function isMoveRight()    { return !!(keys['d'] || keys['arrowright'] || codes['KeyD'] || codes['ArrowRight']); }
+function isMoveLeft()     { return !!(keys['a'] || keys['arrowleft']  || codes['KeyA'] || codes['ArrowLeft']); }
+function isSprintHeld()   { return !!(keys['shift'] || codes['ShiftLeft'] || codes['ShiftRight']); }
+
 window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     keys[k] = true;
-    if (k === 'h') topRightEl.classList.toggle('hidden');
-    if (k === '1') selectWeapon('rifle');
-    if (k === '2') selectWeapon('sniper');
-    if (k === '3') selectWeapon('pistol');
-    if (k === 'q') toggleSniperScope();
-    if (k === 'r') startReload();
-    if (k === 'c' || e.key === 'Control') {
+    codes[e.code] = true;
+
+    if (e.code === 'KeyH') topRightEl.classList.toggle('hidden');
+    if (e.code === 'Digit1') selectWeapon('rifle');
+    if (e.code === 'Digit2') selectWeapon('sniper');
+    if (e.code === 'Digit3') selectWeapon('pistol');
+    if (e.code === 'KeyQ') toggleSniperScope();
+    if (e.code === 'KeyR') startReload();
+    if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') {
         if (!me.isCrouching) { me.isCrouching = true; syncWeaponAndZoomUI(); }
     }
 
     // Shift 觸發高速戰術滑行
-    if (k === 'shift' && !e.repeat) {
+    if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) {
         const now = performance.now();
         if (me.onGround && !me.isCrouching && !slide.active && now >= slide.cooldownUntil) {
             const fx = -Math.sin(me.yaw);
@@ -2191,10 +2207,10 @@ window.addEventListener('keydown', (e) => {
             const rx = Math.cos(me.yaw);
             const rz = -Math.sin(me.yaw);
             let dx = 0, dz = 0;
-            if (keys['w'] || keys['arrowup'])    { dx += fx; dz += fz; }
-            if (keys['s'] || keys['arrowdown'])  { dx -= fx; dz -= fz; }
-            if (keys['d'] || keys['arrowright']) { dx += rx; dz += rz; }
-            if (keys['a'] || keys['arrowleft'])  { dx -= rx; dz -= rz; }
+            if (isMoveForward())  { dx += fx; dz += fz; }
+            if (isMoveBackward()) { dx -= fx; dz -= fz; }
+            if (isMoveRight())    { dx += rx; dz += rz; }
+            if (isMoveLeft())     { dx -= rx; dz -= rz; }
             const l = Math.hypot(dx, dz);
             if (l > 0) {
                 slide.dirX = dx / l;
@@ -2212,12 +2228,12 @@ window.addEventListener('keydown', (e) => {
         }
     }
 
-    // Space 跳躍 / 滑行跳躍（Slide-Jump：保留並增幅滑行水平衝量！）
+    // Space 跳躍 / 滑行跳躍
     if (e.code === 'Space' && me.onGround && !me.isCrouching) {
         if (slide.active) {
             slide.active = false;
-            me.airBoostVx = slide.dirX * 0.28;
-            me.airBoostVz = slide.dirZ * 0.28;
+            me.airBoostVx = slide.dirX * 0.30;
+            me.airBoostVz = slide.dirZ * 0.30;
             me.vy = 0.35;
             me.onGround = false;
             sfxSlideJump();
@@ -2235,7 +2251,8 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase();
     keys[k] = false;
-    if (k === 'c' || e.key === 'Control') {
+    codes[e.code] = false;
+    if (e.code === 'KeyC' || e.code === 'ControlLeft' || e.code === 'ControlRight') {
         if (me.isCrouching) { me.isCrouching = false; syncWeaponAndZoomUI(); }
     }
 });
